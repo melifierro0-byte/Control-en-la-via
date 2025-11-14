@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Control en la Vía</title>
+
+<!-- Tipografía -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    background-color: #F2F2F2;
+    font-family: 'Ubuntu', sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+  }
+
+  /* Logo */
+  header {
+    margin-top: 20px;
+    text-align: center;
+  }
+
+  header img {
+    width: 230px;
+    display: block;
+    margin: 0 auto;
+  }
+
+  /* Contenedor principal */
+  .game-container {
+    background: #ffffff;
+    width: 90%;
+    max-width: 600px;
+    border-radius: 20px;
+    padding: 20px;
+    margin-top: 20px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  }
+
+  /* Encabezado */
+  .header-box {
+    background-color: rgba(85, 152, 239, 0.23);
+    border-radius: 15px;
+    padding: 20px;
+    text-align: center;
+    margin-bottom: 20px;
+  }
+
+  .header-box h1 {
+    color: #1b2e4a;
+    font-size: 1.8rem;
+    margin-bottom: 10px;
+    font-weight: 700;
+  }
+
+  .header-box p {
+    color: #1b2e4a;
+    font-size: 1rem;
+  }
+
+  /* Área del chat */
+  .chat {
+    background: white;
+    border-radius: 15px;
+    padding: 15px;
+  }
+
+  .msg {
+    margin: 10px 0;
+    padding: 10px;
+    border-radius: 10px;
+    color: #1b2e4a;
+    text-align: left;
+  }
+
+  .agent {
+    background:#d6eaff;
+  }
+
+  .user {
+    background:#c4f0c4;
+    text-align:right;
+  }
+
+  /* Botones */
+  button {
+    background-color: #F7B923;
+    color: white;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 10px;
+    cursor: pointer;
+    margin: 8px 0;
+    font-weight: 700;
+    transition: background .3s;
+  }
+
+  button:hover {
+    background:#e67e00;
+  }
+
+  /* Mensaje final */
+  .final {
+    font-weight: bold;
+    background: #fff3cd;
+    padding: 15px;
+    border-radius: 10px;
+    margin-top: 15px;
+    box-shadow:0 2px 6px rgba(0,0,0,.1);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <img src="https://i.postimg.cc/jjhKsB9K/logo.png" alt="Logo Ruta de la Mente">
+</header>
+
+<div class="game-container">
+
+  <div class="header-box">
+    <h1>Control en la Vía</h1>
+    <p>Simulación de conversación entre un conductor y un agente de tránsito.</p>
+  </div>
+
+  <div class="chat" id="chat"></div>
+</div>
+
+<script>
+let toneLevel = 0;
+const chat = document.getElementById('chat');
+
+const dialogue = [
+ {agent:"Buenas tardes, conductor.", options:[
+   {text:"Buenas tardes, oficial.", next:1, tone:0},
+   {text:"¿Y ahora qué pasó?", next:1, tone:+1}
+ ]},
+ {agent:"Lo detuve hace un momento porque noté algo en su conducción.", options:[
+   {text:"¿Podría explicarme qué fue lo que pasó?", next:2, tone:0},
+   {text:"¿Acaso hice algo tan grave?", next:2, tone:+1}
+ ]},
+ {agent:"Iba excediendo el límite de velocidad permitido.", options:[
+   {text:"Tiene razón, me descuidé por un momento.", next:3, tone:0},
+   {text:"Solo iba un poco rápido, no es para tanto.", next:3, tone:+1}
+ ]},
+ {agent:"Recuerde que una decisión apresurada puede costar una vida.", options:[
+   {text:"Lo entiendo, manejaré con más calma.", next:4, tone:0},
+   {text:"Usted exagera, todo el mundo se pasa un poco.", next:4, tone:+1}
+ ]},
+ {agent:"Cada conductor define con sus actos el tipo de sociedad que construye en la vía.", options:[
+   {text:"Tiene razón, debo pensar más en los demás.", next:"end", tone:0},
+   {text:"Pues que cada quien se haga responsable de sí mismo.", next:"end", tone:+1}
+ ]}
+];
+
+function showStep(){
+  const s = dialogue[step];
+  const a = document.createElement('div');
+  a.className = 'msg agent';
+  a.textContent = 'Agente: ' + s.agent;
+  chat.appendChild(a);
+
+  s.options.forEach(o => {
+    const b = document.createElement('button');
+    b.textContent = o.text;
+    b.onclick = () => {
+      reply(o.text);
+      toneLevel += o.tone;
+      step = o.next;
+      if (step === "end") {
+        endConversation();
+      } else {
+        showStep();
+      }
+    };
+    chat.appendChild(b);
+  });
+}
+
+function reply(t){
+  const u = document.createElement('div');
+  u.className = 'msg user';
+  u.textContent = 'Conductor: ' + t;
+  chat.appendChild(u);
+  document.querySelectorAll('button').forEach(b => b.remove());
+}
+
+function endConversation(){
+  document.querySelectorAll('button').forEach(b => b.remove());
+  const endMsg = document.createElement('div');
+  endMsg.className = 'final';
+
+  if(toneLevel > 2){
+    endMsg.innerHTML = 
+      " <strong>El agente suspira y extiende una sanción:</strong><br><br>" +
+      "“Su actitud demuestra que aún no comprende el riesgo que implica conducir con prepotencia.”<br><br>" +
+      " Reflexione: La vía no es un espacio para imponer poder, sino para cuidar vidas, incluida la suya.";
+  } else {
+    endMsg.innerHTML = 
+      "<strong>El agente sonríe levemente:</strong><br><br>" +
+      "“Gracias por su respeto. Recuerde que la prudencia también es una forma de amor por la vida.”<br><br>" +
+      "Su actitud responsable deja huella en el camino.";
+  }
+  
+  chat.appendChild(endMsg);
+}
+
+let step = 0;
+showStep();
+</script>
+
+</body>
+</html>
